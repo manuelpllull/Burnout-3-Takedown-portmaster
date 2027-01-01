@@ -3049,6 +3049,7 @@ void fn_00165A90(void);
 void fn_00165B80(void);
 void fn_00165C80(void);
 void fn_00165CE0(void);
+void fn_00166230(void);
 void fn_00166270(void);
 void fn_001662E0(void);
 void fn_001665E0(void);
@@ -25917,6 +25918,7 @@ const xb_fn_entrada xb_tabla_fn[] = {
     { 0x00165B80u, (void (*)(void))fn_00165B80 },
     { 0x00165C80u, (void (*)(void))fn_00165C80 },
     { 0x00165CE0u, (void (*)(void))fn_00165CE0 },
+    { 0x00166230u, (void (*)(void))fn_00166230 },
     { 0x00166270u, (void (*)(void))fn_00166270 },
     { 0x001662E0u, (void (*)(void))fn_001662E0 },
     { 0x001665E0u, (void (*)(void))fn_001665E0 },

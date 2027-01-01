@@ -488,14 +488,26 @@ static void blit_relleno(GLuint tex)
  * screen's refresh does nothing (vsync holds it there; the game itself makes at most 60 frames a second, its simulation steps 1/60 s).
  * Below it, the GL thread hands a finished frame on at most once every 1/lock s, on a steady schedule (restarted after a late frame):
  * pacing the frames' production, not the swap, whose time depends on the GPU work queued ahead of the copy to the screen (a wait before
- * the swap gave 22 fps for a 30 lock) */
+ * the swap gave 22 fps for a 30 lock).
+ * Half-rate (crash/takedown/aftertouch) OR non-race HSM state (menus, videos): force 30 fps (33333 us) regardless of user setting,
+ * to match game simulation rate. Only in race (HSM=0x567560) without half-rate use user fps_lock (60 fps). */
 #ifndef TIMER_ABSTIME
 #define TIMER_ABSTIME 1
 #endif
 static long long ts_ns(const struct timespec *t) { return (long long)t->tv_sec * 1000000000LL + t->tv_nsec; }
 void vgl_tope_antes(void)
 {
-    extern int r36s_fps_tope_actual(void); static long long obj; int c = r36s_fps_tope_actual(), hz = pant_hz > 0 ? pant_hz : 60; long long t, p; struct timespec a, ts;
+    extern int r36s_fps_tope_actual(void);
+    extern int r36s_half_rate_activo(void);
+    extern uintptr_t xb_base;
+    static long long obj;
+    int c = r36s_fps_tope_actual();
+    int hz = pant_hz > 0 ? pant_hz : 60;
+    long long t, p;
+    struct timespec a, ts;
+    /* Force 30 fps if: half-rate active (crash/takedown/aftertouch) OR not in race (HSM != 0x567560) */
+    int in_race = xb_base && *(volatile uint32_t *)(xb_base + 0x567534) == 0x567560u;
+    if (r36s_half_rate_activo() || !in_race) c = 30;
     if (c <= 0 || c >= hz) { obj = 0; return; }
     p = 1000000000LL / c; clock_gettime(CLOCK_MONOTONIC, &a); t = obj + p;
     if (!obj || t < ts_ns(&a)) { obj = ts_ns(&a); return; }
